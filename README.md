@@ -20,3 +20,14 @@ The TCP exercise is for authorized local labs. CI uses a temporary listener on t
 ## Counting rule
 
 Each matching line contributes at most one count per distinct valid IPv4 address. A proxy and a client on the same line can both appear in the results. Check the original source field before attributing a failure. IPv6 is outside this parser's scope.
+
+## Verify a downloaded file
+
+Use Python 3.12 or newer. To try both modes, create a file with the three bytes `abc` in a disposable folder and run the following from the repository root with the file path adjusted as needed.
+
+```sh
+python hash_generator.py abc.bin
+python hash_generator.py abc.bin --check ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+```
+
+The first command prints just the digest. The second exits 0 for a match, 1 for a mismatch or 2 for invalid input or a read failure. Editing a single byte should produce exit 1. Use a checksum from a trusted publisher when checking real downloads. A matching digest alone cannot establish who published the file.

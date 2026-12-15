@@ -2,7 +2,7 @@ import hashlib
 import socket
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
 
@@ -21,7 +21,7 @@ class ToolkitTests(unittest.TestCase):
 
     def test_missing_hash_file(self):
         with tempfile.TemporaryDirectory() as directory:
-            with redirect_stdout(StringIO()):
+            with redirect_stderr(StringIO()):
                 self.assertIsNone(calculate_sha256(Path(directory) / "missing"))
 
     def test_password_rules(self):
@@ -52,3 +52,4 @@ class ToolkitTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
