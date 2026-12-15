@@ -31,3 +31,7 @@ python hash_generator.py abc.bin --check ba7816bf8f01cfea414140de5dae2223b00361a
 ```
 
 The first command prints just the digest. The second exits 0 for a match, 1 for a mismatch or 2 for invalid input or a read failure. Editing a single byte should produce exit 1. Use a checksum from a trusted publisher when checking real downloads. A matching digest alone cannot establish who published the file.
+
+## Check sample password rules
+
+Run `python password_checker.py` in an interactive terminal with a synthetic example. If hidden input is unavailable, the program exits with status 2 before accepting visible input. Cancelling the prompt returns 130. The report lists which rules passed without printing the sample.

@@ -1,6 +1,8 @@
-
 import re
 import getpass
+import sys
+import warnings
+
 
 def check_password(password):
     checks = {
@@ -34,7 +36,20 @@ def check_password(password):
     print("Use a password manager and enable MFA.")
 
 
-if __name__ == "__main__":
-    print("Python Cybersecurity Toolkit")
-    password = getpass.getpass("Enter password to check: ")
+def main():
+    # getpass can fall back to visible input when terminal control fails.
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", getpass.GetPassWarning)
+            password = getpass.getpass("Enter a synthetic password to check: ")
+    except (getpass.GetPassWarning, OSError, EOFError):
+        print("Hidden input unavailable. Use an interactive terminal.", file=sys.stderr)
+        return 2
+    except KeyboardInterrupt:
+        return 130
     check_password(password)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
