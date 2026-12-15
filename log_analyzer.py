@@ -1,5 +1,6 @@
 
 import re
+from ipaddress import IPv4Address
 import argparse
 from collections import Counter
 
@@ -15,6 +16,15 @@ IP_PATTERN = re.compile(
 )
 
 
+def event_addresses(line):
+    """Count a valid IPv4 address at most once per log entry."""
+    for candidate in dict.fromkeys(IP_PATTERN.findall(line)):
+        try:
+            yield str(IPv4Address(candidate))
+        except ValueError:
+            continue
+
+
 def analyze_log(file_path, threshold):
     failed_attempts = 0
     ip_counter = Counter()
@@ -28,10 +38,7 @@ def analyze_log(file_path, threshold):
                 if any(keyword in lower_line for keyword in FAILED_KEYWORDS):
                     failed_attempts += 1
 
-                    ip_addresses = IP_PATTERN.findall(line)
-
-                    for ip in ip_addresses:
-                        ip_counter[ip] += 1
+                    ip_counter.update(event_addresses(line))
 
         print("\n===== SECURITY LOG ANALYSIS =====")
         print("Total failed login events:", failed_attempts)

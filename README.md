@@ -16,3 +16,7 @@ Compare the reported counts with the sample log. A threshold alert is a reason t
 The tests cover a known SHA-256 digest, a missing file, password classifications, repeated failures and a loopback listener. Use synthetic passwords only. A complexity check cannot measure password reuse or exposure.
 
 The TCP exercise is for authorized local labs. CI uses a temporary listener on the test machine.
+
+## Counting rule
+
+Each matching line contributes at most one count per distinct valid IPv4 address. A proxy and a client on the same line can both appear in the results. Check the original source field before attributing a failure. IPv6 is outside this parser's scope.
