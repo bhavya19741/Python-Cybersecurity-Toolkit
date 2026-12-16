@@ -56,11 +56,10 @@ def analyze_log(file_path, threshold):
 
         print("\nAnalysis completed.")
 
-    except FileNotFoundError:
-        print("Error: Log file not found.")
-
-    except PermissionError:
-        print("Error: Permission denied.")
+        return 0
+    except OSError:
+        print("Error: Unable to read log file.")
+        return 2
 
 
 if __name__ == "__main__":
@@ -81,4 +80,4 @@ if __name__ == "__main__":
     if args.threshold < 1:
         parser.error("Threshold must be at least 1.")
 
-    analyze_log(args.file, args.threshold)
+    raise SystemExit(analyze_log(args.file, args.threshold))
