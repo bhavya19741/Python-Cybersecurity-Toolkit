@@ -1,6 +1,6 @@
 
 import re
-from ipaddress import IPv4Address
+from ipaddress import ip_address
 import argparse
 from collections import Counter
 
@@ -11,18 +11,26 @@ FAILED_KEYWORDS = [
     "invalid user"
 ]
 
-IP_PATTERN = re.compile(
-    r"\b(?:\d{1,3}\.){3}\d{1,3}\b"
-)
+IP_PATTERN = re.compile(r"(?<![\w.:])[a-fA-F0-9:.]+(?![\w.:])")
 
 
 def event_addresses(line):
-    """Count a valid IPv4 address at most once per log entry."""
-    for candidate in dict.fromkeys(IP_PATTERN.findall(line)):
+    """Yield each normalized source once, including bracketed IPv6."""
+    seen = set()
+    for token in IP_PATTERN.findall(line):
+        if token.count(":") == 1 and "." in token:
+            host, port = token.split(":")
+            if not port or port.isdecimal():
+                token = host
         try:
-            yield str(IPv4Address(candidate))
+            address = ip_address(token)
         except ValueError:
             continue
+        if address.version == 6 and address.ipv4_mapped is not None:
+            address = address.ipv4_mapped
+        if address not in seen:
+            seen.add(address)
+            yield str(address)
 
 
 def analyze_log(file_path, threshold):

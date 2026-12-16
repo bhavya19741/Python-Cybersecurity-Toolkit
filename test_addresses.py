@@ -13,3 +13,10 @@ class AddressTests(unittest.TestCase):
     def test_distinct_addresses(self):
         line = "src=192.0.2.1:443 via 198.51.100.8"
         self.assertEqual(list(event_addresses(line)), ["192.0.2.1", "198.51.100.8"])
+
+    def test_bracketed_ipv6(self):
+        line = "from [2001:db8::1]:443 via 2001:0db8::1"
+        self.assertEqual(list(event_addresses(line)), ["2001:db8::1"])
+
+    def test_mapped_deduplication(self):
+        self.assertEqual(list(event_addresses("::ffff:192.0.2.1 192.0.2.1")), ["192.0.2.1"])

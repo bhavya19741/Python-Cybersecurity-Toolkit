@@ -19,7 +19,7 @@ The TCP exercise is for authorized local labs. CI uses a temporary listener on t
 
 ## Counting rule
 
-Each matching line contributes at most one count per distinct valid IPv4 address. A proxy and a client on the same line can both appear in the results. Check the original source field before attributing a failure. IPv6 is outside this parser's scope.
+Each matching line contributes at most one count per distinct valid IPv4 or IPv6 address. A proxy and a client on the same line can both appear in the results. Check the original source field before attributing a failure. Bracket IPv6 addresses when a port follows. IPv4-mapped addresses count with their IPv4 equivalents. Unreadable input exits 2.
 
 ## Verify a downloaded file
 
