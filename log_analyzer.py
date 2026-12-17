@@ -1,4 +1,5 @@
 
+import json
 import re
 from ipaddress import ip_address
 import argparse
@@ -33,7 +34,8 @@ def event_addresses(line):
             yield str(address)
 
 
-def analyze_log(file_path, threshold):
+def analyze_log(file_path, threshold, summary=False):
+    unparsed = 0
     failed_attempts = 0
     ip_counter = Counter()
 
@@ -46,7 +48,19 @@ def analyze_log(file_path, threshold):
                 if any(keyword in lower_line for keyword in FAILED_KEYWORDS):
                     failed_attempts += 1
 
-                    ip_counter.update(event_addresses(line))
+                    addresses = list(event_addresses(line))
+                    if not addresses:
+                        unparsed += 1
+                    ip_counter.update(addresses)
+
+        if summary:
+            print(json.dumps({
+                "failed_lines": failed_attempts,
+                "without_address": unparsed,
+                "distinct_addresses": len(ip_counter),
+                "flagged_addresses": sum(n >= threshold for n in ip_counter.values()),
+            }))
+            return 0
 
         print("\n===== SECURITY LOG ANALYSIS =====")
         print("Total failed login events:", failed_attempts)
@@ -83,9 +97,10 @@ if __name__ == "__main__":
         help="Failed attempts required to flag an IP (default: 5)"
     )
 
+    parser.add_argument("--summary", action="store_true", help="Print counts without IP addresses")
     args = parser.parse_args()
 
     if args.threshold < 1:
         parser.error("Threshold must be at least 1.")
 
-    raise SystemExit(analyze_log(args.file, args.threshold))
+    raise SystemExit(analyze_log(args.file, args.threshold, args.summary))

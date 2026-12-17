@@ -35,3 +35,5 @@ The first command prints just the digest. The second exits 0 for a match, 1 for 
 ## Check sample password rules
 
 Run `python password_checker.py` in an interactive terminal with a synthetic example. If hidden input is unavailable, the program exits with status 2 before accepting visible input. Cancelling the prompt returns 130. The report lists which rules passed without printing the sample.
+
+Run `python log_analyzer.py sample_auth.log --summary` for JSON totals without addresses. A high `without_address` count means the address threshold may miss failures. Check the log format before relying on the alert count.
