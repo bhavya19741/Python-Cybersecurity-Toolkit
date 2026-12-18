@@ -12,6 +12,11 @@ FAILED_KEYWORDS = [
     "invalid user"
 ]
 
+FAILURE = re.compile(
+    r"\b(?:" + "|".join(r"\s+".join(term.split()) for term in FAILED_KEYWORDS) + r")\b",
+    re.IGNORECASE,
+)
+
 IP_PATTERN = re.compile(r"(?<![\w.:])[a-fA-F0-9:.]+(?![\w.:])")
 
 
@@ -43,9 +48,7 @@ def analyze_log(file_path, threshold, summary=False):
         with open(file_path, "r", encoding="utf-8", errors="replace") as file:
 
             for line_number, line in enumerate(file, start=1):
-                lower_line = line.lower()
-
-                if any(keyword in lower_line for keyword in FAILED_KEYWORDS):
+                if FAILURE.search(line):
                     failed_attempts += 1
 
                     addresses = list(event_addresses(line))
