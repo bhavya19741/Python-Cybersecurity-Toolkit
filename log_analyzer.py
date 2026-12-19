@@ -24,9 +24,10 @@ def event_addresses(line):
     """Yield each normalized source once, including bracketed IPv6."""
     seen = set()
     for token in IP_PATTERN.findall(line):
+        token = token.removesuffix(".")
         if token.count(":") == 1 and "." in token:
             host, port = token.split(":")
-            if not port or port.isdecimal():
+            if not port or (port.isdecimal() and len(port) <= 5 and int(port) <= 65535):
                 token = host
         try:
             address = ip_address(token)

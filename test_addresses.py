@@ -20,3 +20,10 @@ class AddressTests(unittest.TestCase):
 
     def test_mapped_deduplication(self):
         self.assertEqual(list(event_addresses("::ffff:192.0.2.1 192.0.2.1")), ["192.0.2.1"])
+
+    def test_sentence_end(self):
+        self.assertEqual(list(event_addresses("from 192.0.2.1. via 2001:db8::1.")),
+                         ["192.0.2.1", "2001:db8::1"])
+
+    def test_port_bounds(self):
+        self.assertEqual(list(event_addresses("192.0.2.1:65536 192.0.2.2:65535.")), ["192.0.2.2"])
