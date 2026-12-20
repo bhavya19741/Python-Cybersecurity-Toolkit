@@ -1,4 +1,6 @@
 
+import gzip
+import zlib
 import json
 import re
 from ipaddress import ip_address
@@ -46,7 +48,8 @@ def analyze_log(file_path, threshold, summary=False):
     ip_counter = Counter()
 
     try:
-        with open(file_path, "r", encoding="utf-8", errors="replace") as file:
+        opener = gzip.open if str(file_path).lower().endswith(".gz") else open
+        with opener(file_path, "rt", encoding="utf-8", errors="replace") as file:
 
             for line_number, line in enumerate(file, start=1):
                 if FAILURE.search(line):
@@ -83,7 +86,7 @@ def analyze_log(file_path, threshold, summary=False):
         print("\nAnalysis completed.")
 
         return 0
-    except OSError:
+    except (OSError, EOFError, zlib.error):
         print("Error: Unable to read log file.")
         return 2
 
