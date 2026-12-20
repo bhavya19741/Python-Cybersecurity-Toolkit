@@ -1,4 +1,3 @@
-import re
 import getpass
 import sys
 import warnings
@@ -7,11 +6,11 @@ import warnings
 def check_password(password):
     checks = {
         "At least 12 characters": len(password) >= 12,
-        "Contains uppercase letter": bool(re.search(r"[A-Z]", password)),
-        "Contains lowercase letter": bool(re.search(r"[a-z]", password)),
-        "Contains a number": bool(re.search(r"\d", password)),
-        "Contains special character": bool(
-            re.search(r"[^A-Za-z0-9]", password)
+        "Contains uppercase letter": any(c.isupper() for c in password),
+        "Contains lowercase letter": any(c.islower() for c in password),
+        "Contains a number": any(c.isdecimal() for c in password),
+        "Contains special character": any(
+            c.isprintable() and not c.isspace() and not c.isalnum() for c in password
         )
     }
 
