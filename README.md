@@ -39,3 +39,5 @@ Run `python password_checker.py` in an interactive terminal with a synthetic exa
 Run `python log_analyzer.py sample_auth.log --summary` for JSON totals without addresses. A high `without_address` count means the address threshold may miss failures. Check the log format before relying on the alert count.
 
 For a trusted rotated log use `python log_analyzer.py auth.log.1.gz --summary`. The reader processes gzip lines directly. Corrupt or truncated archives exit 2. Check the exit status before parsing output.
+
+Use `python log_analyzer.py sample_auth.log --summary --fail-on-alert` in a local check. Exit 1 means an address reached the threshold, 0 means none did, and 2 signals an input error. Without the flag, alerts still exit 0.

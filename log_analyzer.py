@@ -42,7 +42,7 @@ def event_addresses(line):
             yield str(address)
 
 
-def analyze_log(file_path, threshold, summary=False):
+def analyze_log(file_path, threshold, summary=False, fail_on_alert=False):
     unparsed = 0
     failed_attempts = 0
     ip_counter = Counter()
@@ -60,6 +60,7 @@ def analyze_log(file_path, threshold, summary=False):
                         unparsed += 1
                     ip_counter.update(addresses)
 
+        status = int(fail_on_alert and any(n >= threshold for n in ip_counter.values()))
         if summary:
             print(json.dumps({
                 "failed_lines": failed_attempts,
@@ -67,7 +68,7 @@ def analyze_log(file_path, threshold, summary=False):
                 "distinct_addresses": len(ip_counter),
                 "flagged_addresses": sum(n >= threshold for n in ip_counter.values()),
             }))
-            return 0
+            return status
 
         print("\n===== SECURITY LOG ANALYSIS =====")
         print("Total failed login events:", failed_attempts)
@@ -85,7 +86,7 @@ def analyze_log(file_path, threshold, summary=False):
 
         print("\nAnalysis completed.")
 
-        return 0
+        return status
     except (OSError, EOFError, zlib.error):
         print("Error: Unable to read log file.")
         return 2
@@ -105,9 +106,10 @@ if __name__ == "__main__":
     )
 
     parser.add_argument("--summary", action="store_true", help="Print counts without IP addresses")
+    parser.add_argument("--fail-on-alert", action="store_true", help="Exit 1 for flagged addresses")
     args = parser.parse_args()
 
     if args.threshold < 1:
         parser.error("Threshold must be at least 1.")
 
-    raise SystemExit(analyze_log(args.file, args.threshold, args.summary))
+    raise SystemExit(analyze_log(args.file, args.threshold, args.summary, args.fail_on_alert))
