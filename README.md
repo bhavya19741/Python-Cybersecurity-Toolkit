@@ -41,3 +41,5 @@ Run `python log_analyzer.py sample_auth.log --summary` for JSON totals without a
 For a trusted rotated log use `python log_analyzer.py auth.log.1.gz --summary`. The reader processes gzip lines directly. Corrupt or truncated archives exit 2. Check the exit status before parsing output.
 
 Use `python log_analyzer.py sample_auth.log --summary --fail-on-alert` in a local check. Exit 1 means an address reached the threshold, 0 means none did, and 2 signals an input error. Without the flag, alerts still exit 0.
+
+For plain text on standard input, run `python log_analyzer.py - --summary < sample_auth.log`. The summary appears after the stream closes. Use a file path for gzip input.

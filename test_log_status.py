@@ -23,3 +23,10 @@ class LogStatus(unittest.TestCase):
                 run = subprocess.run([sys.executable, "log_analyzer.py", str(path),
                                       "--threshold", "2", *flags], capture_output=True)
                 self.assertEqual(run.returncode, status)
+
+    def test_stream_summary(self):
+        import json
+        run = subprocess.run([sys.executable, "log_analyzer.py", "-", "--summary"],
+                             input=b"login failed 192.0.2.5\n", capture_output=True, check=True)
+        self.assertEqual(json.loads(run.stdout)["failed_lines"], 1)
+        self.assertNotIn(b"192.0.2.5", run.stdout)

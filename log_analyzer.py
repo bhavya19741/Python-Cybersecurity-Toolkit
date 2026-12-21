@@ -1,4 +1,6 @@
 
+import sys
+from contextlib import nullcontext
 import gzip
 import zlib
 import json
@@ -49,7 +51,9 @@ def analyze_log(file_path, threshold, summary=False, fail_on_alert=False):
 
     try:
         opener = gzip.open if str(file_path).lower().endswith(".gz") else open
-        with opener(file_path, "rt", encoding="utf-8", errors="replace") as file:
+        stream = (nullcontext(sys.stdin) if file_path == "-" else
+                  opener(file_path, "rt", encoding="utf-8", errors="replace"))
+        with stream as file:
 
             for line_number, line in enumerate(file, start=1):
                 if FAILURE.search(line):
@@ -97,7 +101,7 @@ if __name__ == "__main__":
         description="Analyze logs for suspicious login activity."
     )
 
-    parser.add_argument("file", help="Path to the log file")
+    parser.add_argument("file", help="Log path or - for standard input")
     parser.add_argument(
         "--threshold",
         type=int,
