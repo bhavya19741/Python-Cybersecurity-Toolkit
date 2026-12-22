@@ -11,6 +11,8 @@ from collections import Counter
 
 FAILED_KEYWORDS = [
     "failed password",
+    "failed publickey",
+    "failed keyboard-interactive",
     "authentication failure",
     "login failed",
     "invalid user"
