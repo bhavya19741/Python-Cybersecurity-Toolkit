@@ -18,7 +18,7 @@ def calculate_sha256(file_path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("file", type=Path, nargs="?")
+    parser.add_argument("file", nargs="?", help="file path or - for binary standard input")
     parser.add_argument("--check", metavar="SHA256", help="expected 64-digit hex digest")
     args = parser.parse_args()
     if args.check is not None:
@@ -27,15 +27,21 @@ def main():
         if not re.fullmatch(r"[a-fA-F0-9]{64}", args.check):
             parser.error("expected 64 hexadecimal characters")
 
-    path = args.file
+    path = Path(args.file) if args.file is not None else None
     if path is None:
         try:
             path = Path(input("Enter file path: ").strip().strip('"'))
         except EOFError:
             parser.error("missing file")
-    if not path.is_file():
-        parser.error("expected a regular file")
-    digest = calculate_sha256(path)
+    if args.file == "-":
+        try:
+            digest = hashlib.file_digest(sys.stdin.buffer, "sha256").hexdigest()
+        except OSError:
+            parser.error("cannot read standard input")
+    else:
+        if not path.is_file():
+            parser.error("expected a regular file")
+        digest = calculate_sha256(path)
     if digest is None:
         return 2
     if args.check is None:

@@ -47,3 +47,5 @@ For plain text on standard input, run `python log_analyzer.py - --summary < samp
 The analyzer counts SSH `Failed publickey` and `Failed keyboard-interactive/pam` lines. Multiple methods can fail in a single session, so counts describe log lines, not unique sessions.
 
 Supply UTF-8 log files. A decoding error stops analysis with exit 2 and sends the diagnostic to stderr. No partial JSON totals are printed.
+
+Use `python hash_generator.py - < sample_auth.log` for binary standard input. Add `--check` with a trusted SHA-256 digest to verify the stream. Use `./-` for a file literally named `-`.

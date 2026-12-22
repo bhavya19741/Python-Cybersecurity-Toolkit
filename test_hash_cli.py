@@ -50,3 +50,12 @@ class HashCLI(unittest.TestCase):
         for path in (self.path, self.path.parent):
             with self.subTest(path=path):
                 self.assertEqual(self.invoke(path).returncode, 2)
+
+class StreamChecks(unittest.TestCase):
+    def test_binary_stream(self):
+        for data in (b"", bytes(range(256))):
+            expected = hashlib.sha256(data).hexdigest()
+            for digest, status in ((expected, 0), ("0" * 64, 1)):
+                result = subprocess.run([sys.executable, str(SCRIPT), "-", "--check", digest],
+                                        input=data, capture_output=True)
+                self.assertEqual(result.returncode, status)
