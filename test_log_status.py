@@ -41,3 +41,11 @@ class LogStatus(unittest.TestCase):
                                         input=data, capture_output=True)
                 self.assertEqual(result.returncode, 2)
                 self.assertEqual(result.stdout, b"")
+
+    def test_pipe_encoding_is_independent_of_locale(self):
+        import os
+        result = subprocess.run([sys.executable, "log_analyzer.py", "-", "--summary"],
+                                input=b"login failed \xff\n", capture_output=True,
+                                env={**os.environ, "PYTHONIOENCODING": "cp1252"})
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, b"")

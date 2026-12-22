@@ -49,3 +49,5 @@ The analyzer counts SSH `Failed publickey` and `Failed keyboard-interactive/pam`
 Supply UTF-8 log files. A decoding error stops analysis with exit 2 and sends the diagnostic to stderr. No partial JSON totals are printed.
 
 Use `python hash_generator.py - < sample_auth.log` for binary standard input. Add `--check` with a trusted SHA-256 digest to verify the stream. Use `./-` for a file literally named `-`.
+
+Piped logs use UTF-8 even on Windows with a legacy console code page. Convert other encodings before piping.
