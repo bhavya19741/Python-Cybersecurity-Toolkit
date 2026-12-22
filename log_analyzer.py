@@ -54,10 +54,12 @@ def analyze_log(file_path, threshold, summary=False, fail_on_alert=False):
     try:
         opener = gzip.open if str(file_path).lower().endswith(".gz") else open
         stream = (nullcontext(sys.stdin) if file_path == "-" else
-                  opener(file_path, "rt", encoding="utf-8", errors="replace"))
+                  opener(file_path, "rt", encoding="utf-8"))
         with stream as file:
 
             for line_number, line in enumerate(file, start=1):
+                if any("\udc80" <= c <= "\udcff" for c in line):
+                    raise ValueError("Undecodable input")
                 if FAILURE.search(line):
                     failed_attempts += 1
 
@@ -93,8 +95,8 @@ def analyze_log(file_path, threshold, summary=False, fail_on_alert=False):
         print("\nAnalysis completed.")
 
         return status
-    except (OSError, EOFError, zlib.error):
-        print("Error: Unable to read log file.")
+    except (ValueError, OSError, EOFError, zlib.error):
+        print("Error: Unable to read log file.", file=sys.stderr)
         return 2
 
 

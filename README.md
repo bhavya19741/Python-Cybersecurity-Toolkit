@@ -45,3 +45,5 @@ Use `python log_analyzer.py sample_auth.log --summary --fail-on-alert` in a loca
 For plain text on standard input, run `python log_analyzer.py - --summary < sample_auth.log`. The summary appears after the stream closes. Use a file path for gzip input.
 
 The analyzer counts SSH `Failed publickey` and `Failed keyboard-interactive/pam` lines. Multiple methods can fail in a single session, so counts describe log lines, not unique sessions.
+
+Supply UTF-8 log files. A decoding error stops analysis with exit 2 and sends the diagnostic to stderr. No partial JSON totals are printed.

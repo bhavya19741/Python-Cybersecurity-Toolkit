@@ -30,3 +30,14 @@ class LogStatus(unittest.TestCase):
                              input=b"login failed 192.0.2.5\n", capture_output=True, check=True)
         self.assertEqual(json.loads(run.stdout)["failed_lines"], 1)
         self.assertNotIn(b"192.0.2.5", run.stdout)
+
+    def test_invalid_bytes_after_valid_line(self):
+        data = b"login failed 192.0.2.3\nbad\xff\n"
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "auth.log"
+            path.write_bytes(data)
+            for source in ("-", str(path)):
+                result = subprocess.run([sys.executable, "log_analyzer.py", source, "--summary"],
+                                        input=data, capture_output=True)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, b"")
