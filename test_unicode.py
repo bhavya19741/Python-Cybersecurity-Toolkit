@@ -18,3 +18,11 @@ class UnicodeRules(unittest.TestCase):
             check_password("Éléphant१२३!")
         self.assertIn("[PASS] Contains uppercase letter", out.getvalue())
         self.assertIn("[PASS] Contains a number", out.getvalue())
+
+    def test_repeated_block_overrides_score(self):
+        for token in ("Ab1!" * 4, "Éx२?" * 3):
+            out = StringIO()
+            with redirect_stdout(out):
+                check_password(token)
+            self.assertIn("Weak (repeated pattern)", out.getvalue())
+            self.assertNotIn(token, out.getvalue())

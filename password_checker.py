@@ -24,12 +24,15 @@ def check_password(password):
 
     print("\nStrength assessment:")
 
-    if score <= 2:
+    repeated = bool(password) and password in (password + password)[1:-1]
+    if repeated:
+        print("Weak (repeated pattern)")
+    elif score <= 2:
         print("Weak")
     elif score <= 4:
         print("Moderate")
     else:
-        print("Strong")
+        print("Strong category coverage only. Predictability and reuse are not checked.")
 
     print("\nRemember: A long, unique password is essential.")
     print("Use a password manager and enable MFA.")

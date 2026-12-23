@@ -53,3 +53,5 @@ Use `python hash_generator.py - < sample_auth.log` for binary standard input. Ad
 Piped logs use UTF-8 even on Windows with a legacy console code page. Convert other encodings before piping.
 
 For `login failed rhost=192.0.2.1 via 198.51.100.1`, use `--source-field rhost` to count only the client. `src` is also supported. Fields are whitespace-separated and case-sensitive. Missing, repeated or ambiguous fields increment `without_address` instead of falling back to the proxy.
+
+The offline password exercise marks exact repetitions such as `Ab1!Ab1!Ab1!` weak even if all character checks pass. It cannot estimate guessing time or identify breached passwords.
