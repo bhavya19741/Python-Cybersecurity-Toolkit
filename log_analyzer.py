@@ -1,5 +1,6 @@
 
 import sys
+from pathlib import Path
 from contextlib import nullcontext
 import gzip
 import zlib
@@ -53,6 +54,8 @@ def analyze_log(file_path, threshold, summary=False, fail_on_alert=False, source
 
     try:
         opener = gzip.open if str(file_path).lower().endswith(".gz") else open
+        if opener is gzip.open and Path(file_path).stat().st_size == 0:
+            raise ValueError("Missing gzip header")
         stream = (nullcontext(sys.stdin.buffer) if file_path == "-" else
                   opener(file_path, "rt", encoding="utf-8"))
         with stream as file:
