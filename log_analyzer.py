@@ -46,7 +46,7 @@ def event_addresses(line):
             yield str(address)
 
 
-def analyze_log(file_path, threshold, summary=False, fail_on_alert=False):
+def analyze_log(file_path, threshold, summary=False, fail_on_alert=False, source_field=None):
     unparsed = 0
     failed_attempts = 0
     ip_counter = Counter()
@@ -62,7 +62,13 @@ def analyze_log(file_path, threshold, summary=False, fail_on_alert=False):
                 if FAILURE.search(line):
                     failed_attempts += 1
 
-                    addresses = list(event_addresses(line))
+                    if source_field:
+                        fields = re.findall(r"(?:^|\s)" + re.escape(source_field) + r"=(\S+)", line)
+                        addresses = list(event_addresses(fields[0])) if len(fields) == 1 else []
+                        if len(addresses) != 1:
+                            addresses = []
+                    else:
+                        addresses = list(event_addresses(line))
                     if not addresses:
                         unparsed += 1
                     ip_counter.update(addresses)
@@ -114,9 +120,10 @@ if __name__ == "__main__":
 
     parser.add_argument("--summary", action="store_true", help="Print counts without IP addresses")
     parser.add_argument("--fail-on-alert", action="store_true", help="Exit 1 for flagged addresses")
+    parser.add_argument("--source-field", choices=("rhost", "src"), help="Read only this source field")
     args = parser.parse_args()
 
     if args.threshold < 1:
         parser.error("Threshold must be at least 1.")
 
-    raise SystemExit(analyze_log(args.file, args.threshold, args.summary, args.fail_on_alert))
+    raise SystemExit(analyze_log(args.file, args.threshold, args.summary, args.fail_on_alert, args.source_field))

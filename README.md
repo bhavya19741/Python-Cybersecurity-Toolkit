@@ -51,3 +51,5 @@ Supply UTF-8 log files. A decoding error stops analysis with exit 2 and sends th
 Use `python hash_generator.py - < sample_auth.log` for binary standard input. Add `--check` with a trusted SHA-256 digest to verify the stream. Use `./-` for a file literally named `-`.
 
 Piped logs use UTF-8 even on Windows with a legacy console code page. Convert other encodings before piping.
+
+For `login failed rhost=192.0.2.1 via 198.51.100.1`, use `--source-field rhost` to count only the client. `src` is also supported. Fields are whitespace-separated and case-sensitive. Missing, repeated or ambiguous fields increment `without_address` instead of falling back to the proxy.
