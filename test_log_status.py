@@ -58,3 +58,14 @@ class LogStatus(unittest.TestCase):
             self.assertEqual(result.returncode, expected)
             if expected:
                 self.assertEqual(result.stdout, b"")
+
+    def test_incomplete_attribution_precedes_alert(self):
+        command = [sys.executable, "log_analyzer.py", "-", "--summary", "--fail-on-alert",
+                   "--source-field", "src", "--threshold", "1", "--require-source"]
+        good = b"login failed src=192.0.2.3\n"
+        for data, code in [(good, 1), (good + b"login failed via 192.0.2.3\n", 2)]:
+            run = subprocess.run(command, input=data, capture_output=True)
+            self.assertEqual(run.returncode, code)
+            if code == 2:
+                self.assertEqual(run.stdout, b"")
+                self.assertNotIn(b"192.0.2.3", run.stderr)

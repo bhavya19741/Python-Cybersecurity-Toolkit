@@ -63,7 +63,7 @@ def source_addresses(value):
     return [str(getattr(address, "ipv4_mapped", None) or address)]
 
 
-def analyze_log(file_path, threshold, summary=False, fail_on_alert=False, source_field=None):
+def analyze_log(file_path, threshold, summary=False, fail_on_alert=False, source_field=None, require_source=False):
     unparsed = 0
     failed_attempts = 0
     ip_counter = Counter()
@@ -98,6 +98,9 @@ def analyze_log(file_path, threshold, summary=False, fail_on_alert=False, source
                         unparsed += 1
                     ip_counter.update(addresses)
 
+        if require_source and unparsed:
+            print("Missing source on one or more failure lines.", file=sys.stderr)
+            return 2
         status = int(fail_on_alert and any(n >= threshold for n in ip_counter.values()))
         if summary:
             print(json.dumps({
@@ -146,9 +149,11 @@ if __name__ == "__main__":
     parser.add_argument("--summary", action="store_true", help="Print counts without IP addresses")
     parser.add_argument("--fail-on-alert", action="store_true", help="Exit 1 for flagged addresses")
     parser.add_argument("--source-field", choices=("rhost", "src"), help="Read only this source field")
+    parser.add_argument("--require-source", action="store_true",
+                        help="Exit 2 if any failure lacks an attributable address")
     args = parser.parse_args()
 
     if args.threshold < 1:
         parser.error("Threshold must be at least 1.")
 
-    raise SystemExit(analyze_log(args.file, args.threshold, args.summary, args.fail_on_alert, args.source_field))
+    raise SystemExit(analyze_log(args.file, args.threshold, args.summary, args.fail_on_alert, args.source_field, args.require_source))
