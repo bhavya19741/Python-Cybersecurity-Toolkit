@@ -24,3 +24,13 @@ class Counts(unittest.TestCase):
             self.assertEqual(json.loads(out.getvalue()), {
                 "failed_lines": 4, "without_address": 2,
                 "distinct_addresses": 2, "flagged_addresses": 0})
+
+    def test_source_field_must_be_a_single_endpoint(self):
+        lines = "".join("login failed src=" + value + "\n" for value in (
+            "192.0.2.1/24", "[::1]:65536", "192.0.2.1,unknown", " src=192.0.2.1",
+            "[::ffff:192.0.2.1]:443", "192.0.2.1:22"))
+        with patch("builtins.open", mock_open(read_data=lines)), patch("sys.stdout", new_callable=StringIO) as out:
+            analyze_log("fixture", 2, True, source_field="src")
+            self.assertEqual(json.loads(out.getvalue()), {
+                "failed_lines": 6, "without_address": 4,
+                "distinct_addresses": 1, "flagged_addresses": 1})

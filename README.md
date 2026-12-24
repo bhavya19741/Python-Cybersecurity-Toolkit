@@ -57,3 +57,5 @@ For `login failed rhost=192.0.2.1 via 198.51.100.1`, use `--source-field rhost` 
 The offline password exercise marks exact repetitions such as `Ab1!Ab1!Ab1!` weak even if all character checks pass. It cannot estimate guessing time or identify breached passwords.
 
 A zero-byte `.gz` file has no archive header and exits 2. A valid gzip archive containing an empty log returns zero matching lines.
+
+Explicit source fields accept a single IP or endpoint such as `src=[2001:db8::1]:443`. Network prefixes, mixed lists and out-of-range ports count as unattributed.

@@ -47,6 +47,22 @@ def event_addresses(line):
             yield str(address)
 
 
+def source_addresses(value):
+    match = re.fullmatch(r"(?:\[([a-fA-F0-9:.]+)\]|([0-9.]+))(?::([0-9]{1,5}))?", value)
+    if match:
+        bracketed, plain, port = match.groups()
+        if port and int(port) > 65535:
+            return []
+        value = bracketed or plain
+    elif not re.fullmatch(r"[a-fA-F0-9:.]+", value):
+        return []
+    try:
+        address = ip_address(value)
+    except ValueError:
+        return []
+    return [str(getattr(address, "ipv4_mapped", None) or address)]
+
+
 def analyze_log(file_path, threshold, summary=False, fail_on_alert=False, source_field=None):
     unparsed = 0
     failed_attempts = 0
@@ -66,8 +82,8 @@ def analyze_log(file_path, threshold, summary=False, fail_on_alert=False, source
                     failed_attempts += 1
 
                     if source_field:
-                        fields = re.findall(r"(?:^|\s)" + re.escape(source_field) + r"=(\S+)", line)
-                        addresses = list(event_addresses(fields[0])) if len(fields) == 1 else []
+                        fields = re.findall(r"(?:^|\s)" + re.escape(source_field) + r"=(\S*)", line)
+                        addresses = source_addresses(fields[0]) if len(fields) == 1 else []
                         if len(addresses) != 1:
                             addresses = []
                     else:
