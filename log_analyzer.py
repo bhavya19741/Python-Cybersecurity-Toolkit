@@ -73,10 +73,16 @@ def analyze_log(file_path, threshold, summary=False, fail_on_alert=False, source
         if opener is gzip.open and Path(file_path).stat().st_size == 0:
             raise ValueError("Missing gzip header")
         stream = (nullcontext(sys.stdin.buffer) if file_path == "-" else
-                  opener(file_path, "rt", encoding="utf-8"))
+                  opener(file_path, "rb"))
         with stream as file:
 
-            for raw in file:
+            limit = 1024 * 1024
+            while True:
+                raw = file.readline(limit + 1)
+                if not raw:
+                    break
+                if len(raw) > limit:
+                    raise ValueError("Log line too long")
                 line = raw.decode("utf-8") if isinstance(raw, bytes) else raw
                 if FAILURE.search(line):
                     failed_attempts += 1

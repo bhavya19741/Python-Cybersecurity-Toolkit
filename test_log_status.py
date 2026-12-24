@@ -49,3 +49,12 @@ class LogStatus(unittest.TestCase):
                                 env={**os.environ, "PYTHONIOENCODING": "cp1252"})
         self.assertEqual(result.returncode, 2)
         self.assertEqual(result.stdout, b"")
+
+    def test_oversized_line_aborts_without_partial_summary(self):
+        command = [sys.executable, "log_analyzer.py", "-", "--summary"]
+        for size, expected in [(1048576, 0), (1048577, 2)]:
+            data = b"login failed 192.0.2.1\n" + b"x" * size
+            result = subprocess.run(command, input=data, capture_output=True)
+            self.assertEqual(result.returncode, expected)
+            if expected:
+                self.assertEqual(result.stdout, b"")
