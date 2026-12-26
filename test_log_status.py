@@ -69,3 +69,13 @@ class LogStatus(unittest.TestCase):
             if code == 2:
                 self.assertEqual(run.stdout, b"")
                 self.assertNotIn(b"192.0.2.3", run.stderr)
+
+    def test_require_data_distinguishes_silence(self):
+        command = [sys.executable, "log_analyzer.py", "-", "--summary", "--require-data"]
+        for data, code in [(b"", 2), (b"\n \t\n", 2), (b"login accepted\n", 0)]:
+            run = subprocess.run(command, input=data, capture_output=True)
+            self.assertEqual(run.returncode, code)
+            if code:
+                self.assertEqual(run.stdout, b"")
+            else:
+                self.assertIn(b'"failed_lines": 0', run.stdout)

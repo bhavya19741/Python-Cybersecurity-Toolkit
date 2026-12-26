@@ -63,3 +63,5 @@ Explicit source fields accept a single IP or endpoint such as `src=[2001:db8::1]
 Each uncompressed line is limited to 1 MiB including its line ending. Larger lines stop processing with exit 2 before any totals are printed. This limit applies to files, gzip and standard input.
 
 For monitoring, combine `--source-field src --require-source --fail-on-alert`. An unattributed failure exits 2 without partial output, even if another address reached the alert threshold. This does not establish coverage of lines that never matched a failure phrase.
+
+Use `--require-data` when a log feed should be active. Empty or blank input exits 2 without producing a summary. A nonblank record only confirms input was present. It does not verify freshness or format.

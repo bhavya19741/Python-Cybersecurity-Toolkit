@@ -63,7 +63,8 @@ def source_addresses(value):
     return [str(getattr(address, "ipv4_mapped", None) or address)]
 
 
-def analyze_log(file_path, threshold, summary=False, fail_on_alert=False, source_field=None, require_source=False):
+def analyze_log(file_path, threshold, summary=False, fail_on_alert=False, source_field=None, require_source=False, require_data=False):
+    has_data = False
     unparsed = 0
     failed_attempts = 0
     ip_counter = Counter()
@@ -84,6 +85,8 @@ def analyze_log(file_path, threshold, summary=False, fail_on_alert=False, source
                 if len(raw) > limit:
                     raise ValueError("Log line too long")
                 line = raw.decode("utf-8") if isinstance(raw, bytes) else raw
+                if line.strip():
+                    has_data = True
                 if FAILURE.search(line):
                     failed_attempts += 1
 
@@ -98,6 +101,9 @@ def analyze_log(file_path, threshold, summary=False, fail_on_alert=False, source
                         unparsed += 1
                     ip_counter.update(addresses)
 
+        if require_data and not has_data:
+            print("No nonblank log records.", file=sys.stderr)
+            return 2
         if require_source and unparsed:
             print("Missing source on one or more failure lines.", file=sys.stderr)
             return 2
@@ -151,9 +157,10 @@ if __name__ == "__main__":
     parser.add_argument("--source-field", choices=("rhost", "src"), help="Read only this source field")
     parser.add_argument("--require-source", action="store_true",
                         help="Exit 2 if any failure lacks an attributable address")
+    parser.add_argument("--require-data", action="store_true", help="Reject empty or blank logs")
     args = parser.parse_args()
 
     if args.threshold < 1:
         parser.error("Threshold must be at least 1.")
 
-    raise SystemExit(analyze_log(args.file, args.threshold, args.summary, args.fail_on_alert, args.source_field, args.require_source))
+    raise SystemExit(analyze_log(args.file, args.threshold, args.summary, args.fail_on_alert, args.source_field, args.require_source, args.require_data))
