@@ -65,3 +65,5 @@ Each uncompressed line is limited to 1 MiB including its line ending. Larger lin
 For monitoring, combine `--source-field src --require-source --fail-on-alert`. An unattributed failure exits 2 without partial output, even if another address reached the alert threshold. This does not establish coverage of lines that never matched a failure phrase.
 
 Use `--require-data` when a log feed should be active. Empty or blank input exits 2 without producing a summary. A nonblank record only confirms input was present. It does not verify freshness or format.
+
+In free-text logs, a bracketed IP followed by a colon needs a numeric port in range. An incomplete bracket or invalid port excludes that address. Other valid addresses on the line can still count.

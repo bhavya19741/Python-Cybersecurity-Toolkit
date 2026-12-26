@@ -30,7 +30,16 @@ IP_PATTERN = re.compile(r"(?<![\w.:])[a-fA-F0-9:.]+(?![\w.:])")
 def event_addresses(line):
     """Yield each normalized source once, including bracketed IPv6."""
     seen = set()
-    for token in IP_PATTERN.findall(line):
+    for match in IP_PATTERN.finditer(line):
+        token = match.group()
+        if match.start() and line[match.start() - 1] == "[":
+            suffix = line[match.end():match.end() + 12]
+            if not suffix.startswith("]"):
+                continue
+            if suffix.startswith("]:"):
+                port = re.match(r"^\]:([0-9]{1,5})(?![\w:])", suffix)
+                if not port or int(port.group(1)) > 65535:
+                    continue
         token = token.removesuffix(".")
         if token.count(":") == 1 and "." in token:
             host, port = token.split(":")

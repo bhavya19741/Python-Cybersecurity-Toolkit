@@ -27,3 +27,9 @@ class AddressTests(unittest.TestCase):
 
     def test_port_bounds(self):
         self.assertEqual(list(event_addresses("192.0.2.1:65536 192.0.2.2:65535.")), ["192.0.2.2"])
+
+    def test_invalid_bracketed_endpoint(self):
+        for token in ("[::1]:65536", "[::1]:abc", "[::1]:123456", "[2001:db8::1"):
+            self.assertEqual(list(event_addresses(token)), [])
+        self.assertEqual(list(event_addresses("[2001:db8::1]:443 via 192.0.2.3")),
+                         ["2001:db8::1", "192.0.2.3"])
